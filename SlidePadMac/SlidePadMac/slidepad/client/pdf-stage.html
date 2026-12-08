@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SlidePad · PDF 投屏大屏端 (Stage)</title>
+  <link rel="stylesheet" href="/__slidepad__/sync-overlay.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #151b3c;
+      color: #eef2ff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    }
+    #sp-pdf-stage-root {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #151b3c;
+      overflow: hidden;
+    }
+    #sp-pdf-page-box {
+      position: relative;
+      display: none;
+      width: 0;
+      height: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background-color: #ffffff;
+      box-shadow: 0 12px 42px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    #sp-pdf-page-box.ready {
+      display: block;
+    }
+    #sp-pdf-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      object-fit: fill;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+    #sp-pdf-empty {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #aeb8dd;
+      font-size: 15px;
+    }
+    #sp-pdf-empty.visible {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div id="sp-pdf-stage-root">
+    <div id="sp-pdf-page-box">
+      <img id="sp-pdf-img" alt="PDF Page" draggable="false" />
+    </div>
+    <div id="sp-pdf-empty">未指定 PDF 文档，请在控制台或 iPad 上选择一份 PDF。</div>
+  </div>
+
+  <script>
+    (function () {
+      window.__SLIDEPAD_PDF_STAGE__ = true;
+      window.__SLIDEPAD_PDF_META__ = null;
+      window.__spPdfLoadedPage = -1;
+
+      function computeRenderSize() {
+        var maxEdge = Math.max(window.innerWidth || 1280, window.innerHeight || 720);
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        return Math.max(1600, Math.min(2800, Math.round(maxEdge * dpr)));
+      }
+
+      var RENDER_SIZE = computeRenderSize();
+      var params = new URLSearchParams(window.location.search);
+      var rawFile = (params.get("file") || "").trim();
+      if (rawFile.indexOf("/slides/") === 0) {
+        rawFile = rawFile.slice("/slides/".length);
+      }
+      rawFile = rawFile.replace(/^\/+/, "");
+
+      var pageBox = document.getElementById("sp-pdf-page-box");
+      var imgEl = document.getElementById("sp-pdf-img");
+      var emptyEl = document.getElementById("sp-pdf-empty");
+
+      var currentPage = 0;
+      var currentLoadedSrc = "";
+      var preloadedUrls = Object.create(null);
+
+      function showEmpty(msg) {
+        if (pageBox) pageBox.classList.remove("ready");
+        if (emptyEl) {
+          if (msg) emptyEl.textContent = msg;
+          emptyEl.classList.add("visible");
+        }
+      }
+
+      if (!rawFile) {
+        showEmpty("未指定 PDF 文档，请在控制台或 iPad 上选择一份 PDF。");
+        window.__spSetPdfPage = function () { return 0; };
+        return;
+      }
+
+      var encodedFileParam = encodeURIComponent(rawFile);
+      var baseName = rawFile.split("/").pop() || rawFile;
+      document.title = baseName + " · SlidePad PDF Stage";
+
+      function getPageDimensions(pageIdx) {
+        var meta = window.__SLIDEPAD_PDF_META__;
+        if (meta && Array.isArray(meta.pages) && meta.pages.length > 0) {
+          var safeIdx = Math.max(0, Math.min(pageIdx, meta.pages.length - 1));
+          var p = meta.pages[safeIdx];
+          if (p && p.width > 0 && p.height > 0) {
+            return { width: Number(p.width), height: Number(p.height) };
+          }
+        }
+        if (imgEl && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+          return { width: imgEl.naturalWidth, height: imgEl.naturalHeight };
+        }
+        return { width: 595, height: 842 };
+      }
+
+      function layoutPageBox() {
+        if (!pageBox) return;
+        var dims = getPageDimensions(currentPage);
+        var vw = Math.max(1, window.innerWidth || 1280);
+        var vh = Math.max(1, window.innerHeight || 720);
+        var scale = Math.min(vw / dims.width, vh / dims.height);
+        var boxW = Math.max(1, dims.width * scale);
+        var boxH = Math.max(1, dims.height * scale);
+        pageBox.style.width = boxW.toFixed(2) + "px";
+        pageBox.style.height = boxH.toFixed(2) + "px";
+        pageBox.classList.add("ready");
+        if (emptyEl) emptyEl.classList.remove("visible");
+      }
+
+      function notifyLayout() {
+        if (typeof window.__spOnPdfLayout === "function") {
+          window.__spOnPdfLayout(currentPage);
+        }
+      }
+
+      function buildPageUrl(pageIdx) {
+        return "/__slidepad__/api/pdf_page?file=" + encodedFileParam + "&page=" + pageIdx + "&size=" + RENDER_SIZE;
+      }
+
+      function preloadPage(pageIdx) {
+        var meta = window.__SLIDEPAD_PDF_META__;
+        if (!meta || pageIdx < 0 || pageIdx >= meta.pageCount) return;
+        var url = buildPageUrl(pageIdx);
+        if (preloadedUrls[url]) return;
+        preloadedUrls[url] = true;
+        var pre = new Image();
+        pre.src = url;
+      }
+
+      window.__spSetPdfPage = function (pageIdx) {
+        var parsed = Number(pageIdx);
+        var next = Math.max(0, Number.isFinite(parsed) ? Math.floor(parsed) : 0);
+        var meta = window.__SLIDEPAD_PDF_META__;
+        if (meta && typeof meta.pageCount === "number" && meta.pageCount > 0) {
+          next = Math.min(next, meta.pageCount - 1);
+        }
+        currentPage = next;
+        if (pageBox) {
+          pageBox.dataset.pdfPage = String(next);
+        }
+
+        if (meta && meta.pageCount > 0) {
+          var nextSrc = buildPageUrl(next);
+          if (imgEl && currentLoadedSrc !== nextSrc) {
+            currentLoadedSrc = nextSrc;
+            window.__spPdfLoadedPage = -1;
+            imgEl.dataset.loadingPage = String(next);
+            if (emptyEl) emptyEl.classList.remove("visible");
+            if (!pageBox || !pageBox.classList.contains("ready")) {
+              layoutPageBox();
+            }
+            imgEl.src = nextSrc;
+            notifyLayout();
+          } else {
+            window.__spPdfLoadedPage = next;
+            layoutPageBox();
+            notifyLayout();
+          }
+          preloadPage(next + 1);
+        }
+        return currentPage;
+      };
+
+      if (imgEl) {
+        imgEl.addEventListener("load", function () {
+          if (imgEl.dataset.loadingPage && imgEl.dataset.loadingPage !== String(currentPage)) {
+            return;
+          }
+          window.__spPdfLoadedPage = currentPage;
+          layoutPageBox();
+          notifyLayout();
+        });
+        imgEl.addEventListener("error", function () {
+          if (imgEl.dataset.loadingPage && imgEl.dataset.loadingPage !== String(currentPage)) {
+            return;
+          }
+          window.__spPdfLoadedPage = -1;
+          currentLoadedSrc = "";
+          showEmpty("第 " + (currentPage + 1) + " 页渲染失败，请稍后重试或重新选择该 PDF。");
+          notifyLayout();
+        });
+      }
+
+      window.addEventListener("resize", function () {
+        if (window.__SLIDEPAD_PDF_META__ && window.__SLIDEPAD_PDF_META__.pageCount > 0) {
+          layoutPageBox();
+          notifyLayout();
+        }
+      });
+
+      fetch("/__slidepad__/api/pdf_meta?file=" + encodedFileParam, { cache: "no-store" })
+        .then(function (resp) {
+          return resp.json().then(function (data) {
+            if (!resp.ok || !data || !data.ok) {
+              throw new Error((data && data.error) || ("HTTP " + resp.status));
+            }
+            return data;
+          });
+        })
+        .then(function (meta) {
+          if (!meta || !meta.pageCount || meta.pageCount <= 0) {
+            showEmpty("该 PDF 文档没有可显示的页面。");
+            return;
+          }
+          window.__SLIDEPAD_PDF_META__ = {
+            pageCount: meta.pageCount,
+            pages: Array.isArray(meta.pages) ? meta.pages : [],
+          };
+          window.__spSetPdfPage(currentPage);
+        })
+        .catch(function (err) {
+          showEmpty("PDF 加载失败：" + (err && err.message ? err.message : "未知错误"));
+        });
+    })();
+  </script>
+  <script src="/__slidepad__/sync-overlay.js"></script>
+</body>
+</html>

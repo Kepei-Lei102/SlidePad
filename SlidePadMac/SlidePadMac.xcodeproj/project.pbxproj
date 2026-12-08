@@ -1,0 +1,248 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		M10000010000000000000001 /* SlidePadMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = M20000010000000000000001 /* SlidePadMacApp.swift */; };
+		M10000020000000000000001 /* ServerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = M20000020000000000000001 /* ServerManager.swift */; };
+		M10000030000000000000001 /* StageWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = M20000030000000000000001 /* StageWindowController.swift */; };
+		M10000040000000000000001 /* MainDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = M20000040000000000000001 /* MainDashboardView.swift */; };
+		M10000050000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = M20000050000000000000001 /* Assets.xcassets */; };
+		M10000060000000000000001 /* slidepad in Resources */ = {isa = PBXBuildFile; fileRef = M20000070000000000000001 /* slidepad */; };
+		M10000070000000000000001 /* P2PTunnelServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = M20000080000000000000001 /* P2PTunnelServer.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		M20000000000000000000001 /* SlidePad Mac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SlidePad Mac.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		M20000010000000000000001 /* SlidePadMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlidePadMacApp.swift; sourceTree = "<group>"; };
+		M20000020000000000000001 /* ServerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerManager.swift; sourceTree = "<group>"; };
+		M20000030000000000000001 /* StageWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageWindowController.swift; sourceTree = "<group>"; };
+		M20000040000000000000001 /* MainDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainDashboardView.swift; sourceTree = "<group>"; };
+		M20000050000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		M20000060000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		M20000070000000000000001 /* slidepad */ = {isa = PBXFileReference; lastKnownFileType = folder; path = slidepad; sourceTree = "<group>"; };
+		M20000080000000000000001 /* P2PTunnelServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P2PTunnelServer.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		M30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		M40000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				M40000020000000000000001 /* SlidePadMac */,
+				M40000030000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		M40000020000000000000001 /* SlidePadMac */ = {
+			isa = PBXGroup;
+			children = (
+				M20000010000000000000001 /* SlidePadMacApp.swift */,
+				M20000020000000000000001 /* ServerManager.swift */,
+				M20000030000000000000001 /* StageWindowController.swift */,
+				M20000040000000000000001 /* MainDashboardView.swift */,
+				M20000080000000000000001 /* P2PTunnelServer.swift */,
+				M20000050000000000000001 /* Assets.xcassets */,
+				M20000060000000000000001 /* Info.plist */,
+				M20000070000000000000001 /* slidepad */,
+			);
+			path = SlidePadMac;
+			sourceTree = "<group>";
+		};
+		M40000030000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				M20000000000000000000001 /* SlidePad Mac.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		M50000010000000000000001 /* SlidePadMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = M60000020000000000000001 /* Build configuration list for PBXNativeTarget "SlidePadMac" */;
+			buildPhases = (
+				M50000020000000000000001 /* Sources */,
+				M30000010000000000000001 /* Frameworks */,
+				M50000030000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SlidePadMac;
+			productName = "SlidePad Mac";
+			productReference = M20000000000000000000001 /* SlidePad Mac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		M50000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = M60000010000000000000001 /* Build configuration list for PBXProject "SlidePadMac" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				zh_CN,
+				Base,
+			);
+			mainGroup = M40000010000000000000001;
+			productRefGroup = M40000030000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				M50000010000000000000001 /* SlidePadMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		M50000030000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				M10000050000000000000001 /* Assets.xcassets in Resources */,
+				M10000060000000000000001 /* slidepad in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		M50000020000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				M10000010000000000000001 /* SlidePadMacApp.swift in Sources */,
+				M10000020000000000000001 /* ServerManager.swift in Sources */,
+				M10000030000000000000001 /* StageWindowController.swift in Sources */,
+				M10000040000000000000001 /* MainDashboardView.swift in Sources */,
+				M10000070000000000000001 /* P2PTunnelServer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		M70000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		M70000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		M70000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SlidePadMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.slidepad.mac;
+				PRODUCT_NAME = "SlidePad Mac";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		M70000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SlidePadMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.slidepad.mac;
+				PRODUCT_NAME = "SlidePad Mac";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		M60000010000000000000001 /* Build configuration list for PBXProject "SlidePadMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				M70000010000000000000001 /* Debug */,
+				M70000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		M60000020000000000000001 /* Build configuration list for PBXNativeTarget "SlidePadMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				M70000030000000000000001 /* Debug */,
+				M70000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = M50000000000000000000001 /* Project object */;
+}

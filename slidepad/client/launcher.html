@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SlidePad · Mac 控制台</title>
+  <style>
+    :root {
+      --bg: #0f142c;
+      --panel: #171e3f;
+      --card: #1e274f;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #eef2ff;
+      --muted: #98a3c7;
+      --accent: #17b3a3;
+      --accent2: #f0655b;
+      --accent3: #f2b53c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 22px 40px;
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(23, 179, 163, 0.18);
+      color: #5fd6c9;
+      border: 1px solid rgba(23, 179, 163, 0.45);
+    }
+    .qr-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 12px 0 14px;
+    }
+    .qr-box canvas { display: block; border-radius: 6px; }
+    .qr-hint {
+      color: #222b5a;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .url-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .url-box {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #5fd6c9;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.15); }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .btn.primary:hover { background: #139b8d; }
+    .btn.secondary {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .stat-card .lbl { font-size: 11px; color: var(--muted); }
+    .stat-card .val {
+      margin-top: 4px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+    .dot.on { background: #17b3a3; box-shadow: 0 0 8px rgba(23, 179, 163, 0.65); }
+
+    select.ip-select {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .tips {
+      margin-top: 14px;
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .tips b { color: var(--text); }
+
+    /* Right panel: deck picker */
+    .top-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .search {
+      flex: 1;
+      min-width: 220px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .tab:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+    .tab.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .tab.on .cat-dot {
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75);
+    }
+    .tab-cnt {
+      font-size: 11px;
+      opacity: 0.75;
+    }
+    .cat-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 24px;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .empty-state h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .empty-state p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .dir-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .deck-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 10px;
+      max-height: calc(100vh - 175px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .deck-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.14s, transform 0.1s;
+    }
+    .deck-card:hover { border-color: rgba(23, 179, 163, 0.65); }
+    .deck-card.active {
+      border-color: var(--accent3);
+      box-shadow: 0 0 0 1px var(--accent3);
+    }
+    .deck-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .deck-code {
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #5fd6c9;
+      background: rgba(23, 179, 163, 0.14);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .deck-code.lane-A {
+      color: #ffd43b;
+      background: rgba(242, 181, 60, 0.16);
+    }
+    .deck-code.pdf {
+      color: #ff9d95;
+      background: rgba(240, 101, 91, 0.16);
+    }
+    .deck-code.ans {
+      color: #f2b53c;
+      background: rgba(242, 181, 60, 0.16);
+    }
+    .section-heading {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      padding: 6px 2px 4px;
+      margin-top: 2px;
+      border-bottom: 1px solid var(--border);
+    }
+    .deck-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .deck-file {
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .deck-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+    }
+    .deck-actions button {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .deck-actions button:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .deck-actions button.al:hover {
+      background: #6366f1;
+      border-color: #6366f1;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="brand">
+        <h1>SlidePad</h1>
+        <span class="badge">4K 矢量同步</span>
+      </div>
+
+      <select id="ip-select" class="ip-select" aria-label="选择局域网网卡"></select>
+
+      <div class="qr-box">
+        <canvas id="qr-canvas"></canvas>
+        <div class="qr-hint">iPad 相机扫码即连（无需输网址）</div>
+      </div>
+
+      <div class="url-row">
+        <div class="url-box" id="pad-url-text">正在获取地址…</div>
+        <button class="btn" id="copy-btn">复制</button>
+      </div>
+
+      <div class="status-grid">
+        <div class="stat-card">
+          <div class="lbl">投屏大屏端 (Stage)</div>
+          <div class="val"><span class="dot" id="dot-stage"></span><span id="txt-stage">未打开</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">iPad 手写端 (Pad)</div>
+          <div class="val"><span class="dot" id="dot-pad"></span><span id="txt-pad">等待扫码</span></div>
+        </div>
+      </div>
+
+      <button class="btn primary" id="open-stage-btn">打开投屏大屏端 (Stage) ↗</button>
+      <button class="btn secondary" id="open-pad-local-btn">在 Mac 上预览手写控制端</button>
+
+      <div class="tips">
+        <b>推荐上课流程：</b><br />
+        1. 点击上方 <b>打开投屏大屏端</b>，拖到外接 HDMI 屏（或共享该窗口），按 <b>F</b> 全屏。<br />
+        2. iPad 扫码打开后，<b>Apple Pencil 落笔即写板书，手指滑动/点击正常翻页和互动</b>。<br />
+        3. 任意一端切换课件，另一端都会自动同步跳转，原 HTML 文件零修改。
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="top-bar">
+        <input id="search" class="search" type="search" placeholder="搜索课件标题、编号或文件名…" />
+        <div class="tabs" id="category-tabs">
+          <button class="tab on" data-cat="">全部</button>
+        </div>
+      </div>
+      <div class="dir-note">
+        <span id="dir-path">课件目录：加载中…</span>
+        <span id="deck-count"></span>
+      </div>
+      <div class="deck-list" id="deck-list"></div>
+    </div>
+  </div>
+
+  <script src="/__slidepad__/qrcode.js"></script>
+  <script>
+    let infoData = null;
+    let currentCategory = "";
+    let stageWin = null;
+    let activeDeck = "";
+
+    function safeColorHex(raw) {
+      const s = String(raw || "").trim();
+      return /^#[0-9a-fA-F]{3,6}$/.test(s) ? s : "#17B3A3";
+    }
+
+    function deckCategory(d) {
+      return String((d && (d.category || d.lane)) || "");
+    }
+
+    function encodeDeckPath(path) {
+      return String(path || "")
+        .replace(/^\/+/, "")
+        .split("/")
+        .map((seg) => encodeURIComponent(seg))
+        .join("/");
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById("category-tabs");
+      if (!container || !infoData) return;
+      const categories = Array.isArray(infoData.categories) ? infoData.categories : [];
+      const decks = Array.isArray(infoData.decks) ? infoData.decks : [];
+      const pdfs = Array.isArray(infoData.pdfs) ? infoData.pdfs : [];
+      const allItems = [...decks, ...pdfs];
+
+      if (currentCategory && !categories.some((c) => c.id === currentCategory)) {
+        currentCategory = "";
+      }
+
+      const counts = new Map();
+      for (const item of allItems) {
+        const cid = deckCategory(item);
+        if (cid) counts.set(cid, (counts.get(cid) || 0) + 1);
+      }
+
+      container.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.className = "tab" + (currentCategory === "" ? " on" : "");
+      allBtn.dataset.cat = "";
+      allBtn.innerHTML = `<span>全部</span><span class="tab-cnt">${allItems.length}</span>`;
+      allBtn.addEventListener("click", () => {
+        currentCategory = "";
+        renderCategoryTabs();
+        renderDecks();
+      });
+      container.appendChild(allBtn);
+
+      for (const cat of categories) {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (currentCategory === cat.id ? " on" : "");
+        btn.dataset.cat = cat.id;
+        const color = safeColorHex(cat.color);
+        const cnt = counts.get(cat.id) || 0;
+        btn.innerHTML = `<span class="cat-dot" style="background:${color};"></span><span>${escapeHtml(cat.name)}</span><span class="tab-cnt">${cnt}</span>`;
+        btn.addEventListener("click", () => {
+          currentCategory = cat.id;
+          renderCategoryTabs();
+          renderDecks();
+        });
+        container.appendChild(btn);
+      }
+    }
+
+    function renderQrForIp(ip, port) {
+      const url = `http://${ip}:${port}/__slidepad__/pad`;
+      document.getElementById("pad-url-text").textContent = url;
+      SlidePadQR.renderToCanvas(document.getElementById("qr-canvas"), url, { size: 210 });
+    }
+
+    function updateStatus(clients, curDeck) {
+      if (typeof curDeck === "string") activeDeck = curDeck;
+      const sc = clients?.stage || 0;
+      const pc = clients?.pad || 0;
+      document.getElementById("dot-stage").classList.toggle("on", sc > 0);
+      document.getElementById("txt-stage").textContent = sc > 0 ? `已连接 (${sc})` : "未打开";
+      document.getElementById("dot-pad").classList.toggle("on", pc > 0);
+      document.getElementById("txt-pad").textContent = pc > 0 ? `已连接 (${pc})` : "等待扫码";
+      highlightActiveDeck();
+    }
+
+    function highlightActiveDeck() {
+      document.querySelectorAll(".deck-card").forEach((card) => {
+        card.classList.toggle("active", card.dataset.file === activeDeck);
+      });
+    }
+
+    async function launchDeck(file, query) {
+      const res = await fetch("/__slidepad__/api/open", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deck: file, query: query || "" }),
+      });
+      const data = await res.json();
+      activeDeck = file;
+      highlightActiveDeck();
+      if (!stageWin || stageWin.closed) {
+        if ((infoData?.clients?.stage || 0) === 0) {
+          stageWin = window.open(data.stageUrl, "slidepad_stage");
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderDecks() {
+      if (!infoData) return;
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const list = document.getElementById("deck-list");
+      list.innerHTML = "";
+      const categories = Array.isArray(infoData.categories) ? infoData.categories : [];
+      const catById = new Map(categories.map((c) => [c.id, c]));
+      const decks = Array.isArray(infoData.decks) ? infoData.decks : [];
+      const pdfs = Array.isArray(infoData.pdfs) ? infoData.pdfs : [];
+
+      const matchesItem = (item) => {
+        const effCat = deckCategory(item);
+        if (currentCategory && effCat !== currentCategory) return false;
+        if (!q) return true;
+        const catName = catById.get(effCat)?.name || "";
+        return (
+          String(item.code || "").toLowerCase().includes(q) ||
+          String(item.topic || "").toLowerCase().includes(q) ||
+          String(item.displayName || "").toLowerCase().includes(q) ||
+          String(item.file || "").toLowerCase().includes(q) ||
+          catName.toLowerCase().includes(q)
+        );
+      };
+
+      const filteredDecks = decks.filter(matchesItem);
+      const filteredPdfs = pdfs.filter(matchesItem);
+
+      const countParts = [];
+      if (filteredDecks.length > 0) countParts.push(`${filteredDecks.length} 套课件`);
+      if (filteredPdfs.length > 0) countParts.push(`${filteredPdfs.length} 份 PDF`);
+      document.getElementById("deck-count").textContent =
+        countParts.length > 0 ? `共 ${countParts.join(" · ")}` : "共 0 项";
+
+      if (filteredDecks.length === 0 && filteredPdfs.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        if (decks.length === 0 && pdfs.length === 0) {
+          empty.innerHTML = `
+            <h3>课件库为空</h3>
+            <p>可在 SlidePad Mac 端点击「+ 添加文件」导入 HTML/PDF，或使用 <code>slidepad add</code> 命令添加课件与自定义分类。</p>
+          `;
+        } else {
+          empty.innerHTML = `
+            <h3>当前分类或搜索条件下暂无课件或 PDF</h3>
+            <p>尝试切换回「全部」或清空搜索关键词。</p>
+          `;
+        }
+        list.appendChild(empty);
+        return;
+      }
+
+      if (filteredDecks.length > 0) {
+        if (filteredPdfs.length > 0) {
+          const heading = document.createElement("div");
+          heading.className = "section-heading";
+          heading.innerHTML = `<span>HTML 课件</span><span>${filteredDecks.length}</span>`;
+          list.appendChild(heading);
+        }
+
+        for (const d of filteredDecks) {
+          const card = document.createElement("div");
+          card.className = "deck-card" + (d.file === activeDeck ? " active" : "");
+          card.dataset.file = d.file;
+          const effCat = deckCategory(d);
+          const catObj = catById.get(effCat);
+          const safeCode = escapeHtml(d.code);
+          const safeTopic = escapeHtml(d.topic);
+          const safeFile = escapeHtml(d.displayName || d.file);
+          const accentColor = catObj ? safeColorHex(catObj.color) : "#17B3A3";
+          const badgeStyle = catObj
+            ? `style="background:${accentColor}26;color:${accentColor};"`
+            : "";
+          const badge = d.code
+            ? `<span class="deck-code" ${badgeStyle}>${safeCode}</span>`
+            : `<span class="deck-code" ${badgeStyle}>HTML</span>`;
+          const catTag = catObj
+            ? `<span class="cat-tag"><span class="cat-dot" style="background:${accentColor};"></span>${escapeHtml(catObj.name)}</span>`
+            : "";
+          const extBadge = d.source === "added"
+            ? `<span class="deck-code" style="background:rgba(99,102,241,0.18);color:#a5b4fc;">外部添加</span>`
+            : "";
+          const actions =
+            d.both === "1"
+              ? `<button class="ig" data-q="aud=ig">开讲 · IG 路线</button><button class="al" data-q="aud=al">开讲 · AL 路线</button>`
+              : `<button data-q="">同步开讲</button>`;
+
+          card.innerHTML = `
+            <div class="deck-head"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${badge}${catTag}</div>${extBadge}</div>
+            <div class="deck-title">${safeTopic}</div>
+            <div class="deck-file" title="${escapeHtml(d.file)}">${safeFile}</div>
+            <div class="deck-actions">${actions}</div>
+          `;
+          card.querySelectorAll(".deck-actions button").forEach((btn) => {
+            btn.addEventListener("click", () => launchDeck(d.file, btn.dataset.q || ""));
+          });
+          list.appendChild(card);
+        }
+      }
+
+      if (filteredPdfs.length > 0) {
+        const heading = document.createElement("div");
+        heading.className = "section-heading";
+        heading.innerHTML = `<span>PDF 文档</span><span>${filteredPdfs.length}</span>`;
+        list.appendChild(heading);
+
+        for (const p of filteredPdfs) {
+          const card = document.createElement("div");
+          card.className = "deck-card" + (p.file === activeDeck ? " active" : "");
+          card.dataset.file = p.file;
+          const effCat = deckCategory(p);
+          const catObj = catById.get(effCat);
+          const safeCode = escapeHtml(p.code);
+          const safeTopic = escapeHtml(p.topic || p.displayName || p.file);
+          const safeFile = escapeHtml(p.displayName || p.file);
+          const accentColor = catObj ? safeColorHex(catObj.color) : "#F0655B";
+          const badge = p.code
+            ? `<span class="deck-code" style="background:${accentColor}26;color:${accentColor};">${safeCode}</span>`
+            : `<span class="deck-code pdf">PDF</span>`;
+          const catTag = catObj
+            ? `<span class="cat-tag"><span class="cat-dot" style="background:${accentColor};"></span>${escapeHtml(catObj.name)}</span>`
+            : "";
+          const ansBadge = p.answerFile
+            ? `<span class="deck-code ans">含答案</span>`
+            : "";
+          const extBadge = p.source === "added"
+            ? `<span class="deck-code" style="background:rgba(99,102,241,0.18);color:#a5b4fc;">外部添加</span>`
+            : "";
+          const actions = p.answerFile
+            ? `<button class="open-pdf">同步开讲</button><button class="open-ans" type="button">答案 PDF ↗</button>`
+            : `<button class="open-pdf">同步开讲</button>`;
+
+          card.innerHTML = `
+            <div class="deck-head"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${badge}${catTag}${ansBadge}</div>${extBadge}</div>
+            <div class="deck-title">${safeTopic}</div>
+            <div class="deck-file" title="${escapeHtml(p.file)}">${safeFile}</div>
+            <div class="deck-actions">${actions}</div>
+          `;
+          card.querySelector(".open-pdf").addEventListener("click", () => launchDeck(p.file, ""));
+          const ansBtn = card.querySelector(".open-ans");
+          if (ansBtn) {
+            ansBtn.addEventListener("click", () => {
+              window.open(`/slides/${encodeDeckPath(p.answerFile)}`, "_blank");
+            });
+          }
+          list.appendChild(card);
+        }
+      }
+    }
+
+    async function refreshInfo() {
+      try {
+        const res = await fetch("/__slidepad__/api/info", { cache: "no-store" });
+        if (!res.ok) return;
+        infoData = await res.json();
+        activeDeck = infoData.currentDeck || "";
+        document.getElementById("dir-path").textContent = `课件目录：${infoData.slidesDir}`;
+        updateStatus(infoData.clients, activeDeck);
+        renderCategoryTabs();
+        renderDecks();
+      } catch (_e) {}
+    }
+
+    async function init() {
+      const res = await fetch("/__slidepad__/api/info", { cache: "no-store" });
+      infoData = await res.json();
+      activeDeck = infoData.currentDeck || "";
+
+      document.getElementById("dir-path").textContent = `课件目录：${infoData.slidesDir}`;
+      const sel = document.getElementById("ip-select");
+      sel.innerHTML = "";
+      for (const item of infoData.lanIps) {
+        const opt = document.createElement("option");
+        opt.value = item.ip;
+        opt.textContent = `${item.label} · ${item.ip}`;
+        sel.appendChild(opt);
+      }
+      sel.addEventListener("change", () => renderQrForIp(sel.value, infoData.port));
+      renderQrForIp(infoData.lanIps[0].ip, infoData.port);
+      updateStatus(infoData.clients, activeDeck);
+      renderCategoryTabs();
+      renderDecks();
+
+      // Connect presence WebSocket
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      function connectPresence() {
+        const ws = new WebSocket(`${proto}//${location.host}/__slidepad__/ws?role=launcher&deck=*`);
+        ws.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.type === "presence") {
+              infoData.clients = msg.clients;
+              updateStatus(msg.clients, msg.currentDeck);
+            } else if (msg.type === "navigate_deck") {
+              activeDeck = msg.deck;
+              highlightActiveDeck();
+            } else if (msg.type === "library_updated") {
+              refreshInfo();
+            }
+          } catch (_e) {}
+        };
+        ws.onclose = () => setTimeout(connectPresence, 1500);
+      }
+      connectPresence();
+    }
+
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      const txt = document.getElementById("pad-url-text").textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+        const btn = document.getElementById("copy-btn");
+        btn.textContent = "已复制";
+        setTimeout(() => (btn.textContent = "复制"), 1500);
+      } catch (_e) {}
+    });
+
+    document.getElementById("open-stage-btn").addEventListener("click", () => {
+      stageWin = window.open("/__slidepad__/stage", "slidepad_stage");
+    });
+
+    document.getElementById("open-pad-local-btn").addEventListener("click", () => {
+      window.open("/__slidepad__/pad", "_blank");
+    });
+
+    document.getElementById("search").addEventListener("input", renderDecks);
+
+    init();
+  </script>
+</body>
+</html>

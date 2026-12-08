@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SlidePad · 投屏大屏端 (Stage)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #151b3c;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.11) 1.1px, transparent 1.1px),
+        radial-gradient(circle at 22% 18%, rgba(23, 179, 163, 0.18), transparent 46%),
+        radial-gradient(circle at 82% 84%, rgba(242, 181, 60, 0.12), transparent 44%);
+      background-size: 28px 28px, 100% 100%, 100% 100%;
+      color: #eef2ff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+    }
+    .box {
+      position: relative;
+      max-width: 540px;
+      width: 100%;
+      background: rgba(21, 27, 60, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 2px solid #f2b53c;
+      border-radius: 24px;
+      padding: 36px 36px 32px;
+      box-shadow: 0 28px 70px rgba(7, 10, 26, 0.55);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(23, 179, 163, 0.14);
+      border: 1px solid rgba(23, 179, 163, 0.42);
+      color: #6ee7dc;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 16px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #17b3a3;
+      box-shadow: 0 0 10px rgba(23, 179, 163, 0.9);
+      animation: spPulse 2s ease-in-out infinite;
+    }
+    @keyframes spPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 27px;
+      letter-spacing: -0.02em;
+      color: #f8faff;
+    }
+    p {
+      margin: 0 0 22px;
+      color: #aeb8dd;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .qr-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+    .qr-wrap canvas {
+      display: block;
+      border-radius: 6px;
+    }
+    .url {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      color: #5fd6c9;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 7px 14px;
+      display: inline-block;
+      font-size: 13px;
+      margin-bottom: 20px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn {
+      background: #17b3a3;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(23, 179, 163, 0.35);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:hover { background: #149d8f; }
+    .btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="status-pill"><span class="status-dot"></span><span>4K 矢量同步舞台 · 等待开讲</span></div>
+    <h1>SlidePad 投屏大屏端已就绪</h1>
+    <p>在 Mac 控制台或 iPad 上任选一节课，大屏将自动同步进入全清演示画面。</p>
+    <div class="qr-wrap"><canvas id="qr"></canvas></div>
+    <div><span class="url" id="url">加载中…</span></div>
+    <div class="actions"><button class="btn" id="fs">进入全屏 (F)</button></div>
+  </div>
+
+  <script src="/__slidepad__/qrcode.js"></script>
+  <script>
+    function encodeDeckPath(path) {
+      return String(path || "")
+        .replace(/^\/+/, "")
+        .split("/")
+        .map((seg) => encodeURIComponent(seg))
+        .join("/");
+    }
+
+    function navigateToStageDeck(deck, query) {
+      if (!deck) return;
+      const p = new URLSearchParams(query || "");
+      p.delete("role");
+      p.sort();
+      p.set("role", "stage");
+      location.href = `/slides/${encodeDeckPath(deck)}?${p.toString()}`;
+    }
+
+    fetch("/__slidepad__/api/info")
+      .then((r) => r.json())
+      .then((info) => {
+        document.getElementById("url").textContent = info.padUrl;
+        SlidePadQR.renderToCanvas(document.getElementById("qr"), info.padUrl, { size: 196 });
+        if (info.currentDeck) {
+          navigateToStageDeck(info.currentDeck, info.currentQuery || "");
+        }
+      });
+
+    function connect() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${proto}//${location.host}/__slidepad__/ws?role=stage&deck=*`);
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === "navigate_deck" && msg.deck) {
+            navigateToStageDeck(msg.deck, msg.query || "");
+          } else if (msg.type === "presence" && msg.currentDeck) {
+            navigateToStageDeck(msg.currentDeck, msg.currentQuery || "");
+          }
+        } catch (_e) {}
+      };
+      ws.onclose = () => setTimeout(connect, 1200);
+    }
+    connect();
+
+    function goFs() {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }
+    document.getElementById("fs").addEventListener("click", goFs);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "f" || e.key === "F") goFs();
+    });
+  </script>
+</body>
+</html>
